@@ -26,8 +26,22 @@
 <div class="card wide"><h3 class="section-title">سجل الفحص</h3><div class="log" id="log">SALAYTA NETX initialized.
 بانتظار بدء الفحص…</div><div class="actions"><button class="secondary" id="copyBtn">نسخ التقرير</button><button class="secondary" id="resetBtn">إعادة ضبط النتائج</button></div></div>
 </section>
+
+<section class="card panel" id="routerPanel">
+<h3 class="section-title">فحص الراوتر · OpenWrt Preview</h3>
+<p class="muted" style="font-size:12px;line-height:1.8">هذا القسم يعمل عند فتح لوحة التحكم من Local Agent على جهاز كمبيوتر. النسخة المستضافة على GitHub Pages تبقى للفحص والتوصيات فقط. القراءة فقط حاليا ولا يتم تعديل إعدادات الراوتر.</p>
+<div class="rows">
+<label class="info" style="display:block">عنوان الراوتر الخاص (مثال 192.168.1.1)<input id="routerHost" autocomplete="off" placeholder="192.168.1.1" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:9px;border:1px solid var(--line);background:#081321;color:var(--text)"></label>
+<label class="info" style="display:block">اسم مستخدم OpenWrt<input id="routerUser" autocomplete="username" placeholder="اسم مستخدم مخصص للقراءة" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:9px;border:1px solid var(--line);background:#081321;color:var(--text)"></label>
+<label class="info" style="display:block">كلمة مرور الراوتر<input id="routerPass" type="password" autocomplete="current-password" placeholder="لا تستخدم حساب root إن أمكن" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:9px;border:1px solid var(--line);background:#081321;color:var(--text)"></label>
+<label class="info" style="display:block">رمز Local Agent<input id="agentToken" type="password" autocomplete="off" placeholder="الصق الرمز الظاهر في نافذة الوكيل" style="display:block;width:100%;margin-top:8px;padding:11px;border-radius:9px;border:1px solid var(--line);background:#081321;color:var(--text)"></label>
+</div>
+<div class="actions"><button class="secondary" id="agentHealthBtn">فحص الوكيل المحلي</button><button class="primary" id="routerInspectBtn" type="button">قراءة معلومات الراوتر</button></div>
+<div id="routerResult" class="log" style="margin-top:12px">لم يتم الاتصال بالوكيل المحلي بعد.</div>
+</section>
+
 <div class="notice">تنبيه: نتائج المتصفح تقديرية وتتأثر بالجهاز والمتصفح والـ Wi-Fi والخادم المختبَر. المتصفح لا يستطيع تغيير إعدادات الراوتر أو قناة Wi-Fi أو DNS للنظام تلقائيا. استخدم الاختبارات على اتصالك أو شبكة لديك تصريح بفحصها.</div>
-<footer class="footer">SALAYTA NETX · الإصدار 1.2.0 · Advanced client-side diagnostics<br>لا يتم حفظ نتائج الاختبار أو إرسالها إلى خادم خاص بهذا الموقع.</footer>
+<footer class="footer">SALAYTA NETX · الإصدار 1.3.0 · Local Agent Preview · Advanced client-side diagnostics<br>لا يتم حفظ نتائج الاختبار أو إرسالها إلى خادم خاص بهذا الموقع.</footer>
 </main>
 <script src="advanced-engine.js"></script>
 <script>
