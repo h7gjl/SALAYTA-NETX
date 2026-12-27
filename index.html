@@ -46,4 +46,27 @@ function renderAdvanced(a){$("engineConfidence").textContent="ثقة التحل�
 function quality(p,j,d,u){let s=100;if(p>50)s-=Math.min(30,(p-50)*.35);if(j>15)s-=Math.min(20,(j-15)*.5);if(d<25)s-=Math.min(25,(25-d)*.7);if(u<5)s-=Math.min(15,(5-u)*2);return Math.max(0,Math.round(s))}
 function recommendations(p,j,d,u,c){let a=[];if(!navigator.onLine)a.push('الجهاز لا يملك اتصال إنترنت حاليا. افحص اتصال Wi-Fi أو بيانات الهاتف ثم أعد الاختبار.');if(p>100)a.push('زمن الاستجابة مرتفع. جرّب الاقتراب من الراوتر، وإيقاف التنزيلات الكبيرة، ثم أعد القياس.');else if(p>50)a.push('زمن الاستجابة متوسط إلى مرتفع. افحص وجود أجهزة كثيرة تستخدم الشبكة بالتزامن.');if(j>25)a.push('هناك تذبذب ملحوظ. افحص جودة إشارة Wi-Fi والتداخل، وجرّب نطاق 5 GHz إذا كنت قريبا من الراوتر.');if(d<10)a.push('سرعة التنزيل منخفضة في هذا الاختبار. قارن النتيجة باختبار آخر وبجهاز متصل عبر Ethernet إن أمكن.');if(u<2)a.push('سرعة الرفع منخفضة. أوقف النسخ الاحتياطي ومزامنة الصور مؤقتا وتحقق من باقة مزود الخدمة.');if(c?.saveData)a.push('وضع توفير البيانات ظاهر للمتصفح وقد يحد من استخدام البيانات.');if(!a.length)a.push('القياسات الأولية جيدة. حافظ على تحديث الراوتر، واستخدم كلمة مرور قوية، وضع الراوتر بمكان مفتوح ومرتفع.');a.push('لتحسين فعلي: غيّر إعدادات الراوتر من لوحة إدارته فقط بعد حفظ الإعدادات الأصلية، ولا تستخدم إعدادات DNS عشوائية.');return a}
 async function run(){if(running)return;running=true;$("runBtn").disabled=true;$("runBtn").textContent="⏳ جارٍ الفحص…";$("log").textContent="Starting network diagnostic…";try{online();const c=connection();if(!navigator.onLine)throw Error("لا يوجد اتصال إنترنت.");log("Test profile: "+currentMode(c));log("Latency test: HTTP timing, not ICMP ping");const p=await pingTest();$("ping").textContent=p.median.toFixed(0);$("jitter").textContent=p.jit.toFixed(1);log("Download throughput test");const d=await downloadTest();$("download").textContent=d.toFixed(2);log("Upload throughput test");const u=await uploadTest();$("upload").textContent=u.toFixed(2);const basicScore=quality(p.median,p.jit,d,u);let advanced=null;try{advanced=await NetXEngine.run(msg=>log("ENGINE: "+msg));renderAdvanced(advanced);}catch(engineError){log("Advanced engine unavailable: "+engineError.message);$("engineConfidence").textContent="تعذر التحليل المتقدم";}const score=advanced?Math.round(basicScore*.4+advanced.score*.6):basicScore;$("score").textContent=score;$("scoreBar").style.width=score+"%";$("grade").textContent=score>=85?"ممتاز":score>=70?"جيد":score>=50?"متوسط":"ضعيف";$("scoreText").textContent="تقييم مركب تقريبي: 40% لقياسات السرعة و60% للتحليل المتقدم. لا يمثل ضمانا لجودة كل التطبيقات أو الألعاب.";const tips=recommendations(p.median,p.jit,d,u,c);$("advice").innerHTML=tips.map(x=>'<div class="advice"><i class="bullet"></i><span>'+x+'</span></div>').join("");report={date:new Date().toISOString(),connection_mode:currentMode(c),online:navigator.onLine,basic_score:basicScore,advanced_analysis:advanced,http_latency_median_ms:+p.median.toFixed(1),http_latency_average_ms:+p.avg.toFixed(1),jitter_estimate_ms:+p.jit.toFixed(1),download_mbps:+d.toFixed(2),upload_mbps:+u.toFixed(2),quality_score:score,notes:["HTTP timing is not ICMP ping","Connection type may be unavailable or manually selected","Measurements depend on browser, device, endpoint and network conditions"],recommendations:tips};log("All tests completed");}catch(e){const msg=e.name==="AbortError"?"انتهت مهلة الاختبار. قد تكون الشبكة بطيئة أو نقطة القياس غير متاحة.":e.message;log("TEST ERROR: "+msg);$("advice").innerHTML='<div class="advice"><i class="bullet" style="background:var(--red)"></i><span>'+msg+' جرّب مرة أخرى أو اختبر شبكة مختلفة.</span></div>';}finally{running=false;$("runBtn").disabled=false;$("runBtn").textContent="↻ إعادة الفحص";}}
->
+
+document.getElementById("runBtn").addEventListener("click",run);
+document.querySelectorAll(".mode").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
+document.getElementById("copyBtn").addEventListener("click",async()=>{
+  const content=JSON.stringify(report.date?report:{status:"لم يتم إجراء فحص بعد"},null,2);
+  try{await navigator.clipboard.writeText(content);log("تم نسخ التقرير إلى الحافظة");}
+  catch(e){const area=document.createElement("textarea");area.value=content;document.body.append(area);area.select();const ok=document.execCommand("copy");area.remove();log(ok?"تم نسخ التقرير إلى الحافظة":"تعذر النسخ؛ حاول من متصفح آخر");}
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  report={};
+  ["ping","jitter","download","upload","score"].forEach(id=>$(id).textContent="—");
+  $("grade").textContent="بانتظار الفحص";$("scoreBar").style.width="0%";
+  $("scoreText").textContent="شغّل الفحص للحصول على تقييم أولي لأداء الاتصال.";
+  $("advice").innerHTML='<div class="advice"><i class="bullet"></i><span class="muted">ستظهر التوصيات بعد إكمال الاختبارات.</span></div>';
+  $("engineConfidence").textContent="لم يبدأ التحليل";$("engineLoad").textContent="تأثير الحمل: —";$("engineLoss").textContent="المحاولات الفاشلة: —";
+  $("engineMetrics").innerHTML='<div class="info"><span>وسيط الاستجابة</span><b>—</b></div><div class="info"><span>استجابة P95</span><b>—</b></div><div class="info"><span>تذبذب القياسات</span><b>—</b></div><div class="info"><span>تأثير ضغط التنزيل</span><b>—</b></div>';
+  $("engineFindings").innerHTML='<div class="advice"><i class="bullet"></i><span class="muted">بانتظار الفحص.</span></div>';
+  $("log").textContent="SALAYTA NETX initialized.\nبانتظار بدء الفحص…";
+});
+window.addEventListener("online",online);window.addEventListener("offline",online);
+online();connection();
+</script>
+</body>
+</html>
