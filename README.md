@@ -35,3 +35,13 @@ A GitHub Actions workflow is included to deploy the root site on pushes to `main
 
 ## Version
 1.2.0
+
+
+## Local Agent preview (OpenWrt read-only)
+
+The optional Go agent is an early, read-only integration for computers on a trusted
+local network. It serves the dashboard at `http://127.0.0.1:8765` and reads selected
+OpenWrt ubus diagnostics. It does not change router configuration.
+
+See [agent setup](agent/README.md) and [architecture/security notes](docs/ARCHITECTURE.md).
+GitHub Pages remains browser-diagnostics only; router access requires the local agent.
