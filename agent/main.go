@@ -12,7 +12,6 @@ import (
 	"log"
 	"net"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -269,6 +268,3 @@ func summarizeJSON(raw json.RawMessage, err error) interface{} {
 	return value
 }
 
-func init() {
-	_ = os.Setenv("GODEBUG", "httpmuxgo121=1")
-}
